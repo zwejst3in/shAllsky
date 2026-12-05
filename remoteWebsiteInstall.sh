@@ -48,6 +48,7 @@ REMOTE_HOST="$( settings ".REMOTEWEBSITE_HOST" "${ALLSKY_ENV}" )"
 REMOTE_PORT="$( settings ".REMOTEWEBSITE_PORT" "${ALLSKY_ENV}" )"
 [[ -n ${REMOTE_PORT} ]] && REMOTE_PORT="-p ${REMOTE_PORT}"
 REMOTE_PASSWORD="$( settings ".REMOTEWEBSITE_PASSWORD" "${ALLSKY_ENV}" )"
+SSH_KEY_FILE="$( settings ".REMOTEWEBSITE_SSH_KEY_FILE" "${ALLSKY_ENV}" )"
 REMOTE_DIR="$( settings ".remotewebsiteimagedir" "${ALLSKY_SETTINGS_FILE}" )"
 REMOTE_PROTOCOL="$( settings ".remotewebsiteprotocol" "${ALLSKY_SETTINGS_FILE}" )"
 REMOTE_PROTOCOL="${REMOTE_PROTOCOL,,}"		# convert to lowercase
@@ -135,7 +136,7 @@ function pre_install_checks()
 					(( MISSING++ ))
 					[[ -n ${MSG} ]] && MSG+=", "
 					MSG+="SSH Key File"
-				elif [[ -z ${REMOTE_PASSWORD} ]]; then
+				elif [[ ${REMOTE_PROTOCOL} == *ftp* && -z ${REMOTE_PASSWORD} ]]; then
 					(( MISSING++ ))
 					[[ -n ${MSG} ]] && MSG+=", "
 					MSG+="Password"
