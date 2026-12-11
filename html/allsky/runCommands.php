@@ -387,7 +387,7 @@ function delete_files($filesToDelete, $deleteNum, $cmd, $a, $delete_thumbnail) {
 	$filesDeleted = "";
 	$c = 0;
 	while ($deleteNum > 0) {
-		$file = $files[$deleteNum -1];		// -1 for 0 index offset
+		$file = $files[count($files) - $deleteNum];	// keep the newest; delete from the end of the descending list
 		$deleteNum--;
 		$msg = "";
 

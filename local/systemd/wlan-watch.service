@@ -1,0 +1,8 @@
+[Unit]
+Description=WLAN-Waechter (Allsky-Pi): Verbindung pruefen und bei Bedarf heilen
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/wlan-watch.sh
+Nice=10
