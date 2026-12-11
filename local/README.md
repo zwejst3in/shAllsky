@@ -1,6 +1,6 @@
 # local — Anpassungen dieser Installation
 
-Nicht Upstream: gehört auf die Kamera-Pi (`shallsky`). Die website-seitige Korrektur liegt
+Nicht Upstream: gehört auf die Kamera-Pi (`<kamera-pi>`). Die website-seitige Korrektur liegt
 dagegen im Upstream-Pfad `html/allsky/runCommands.php`.
 
 | Datei | Ziel auf der Pi |
@@ -12,15 +12,19 @@ dagegen im Upstream-Pfad `html/allsky/runCommands.php`.
 ## Einspielen
 
 ```sh
-rsync -a local/wlan-watch.sh shallsky:/tmp/
-ssh shallsky 'sudo install -m 755 /tmp/wlan-watch.sh /usr/local/sbin/wlan-watch.sh'
-scp local/systemd/wlan-watch.service local/systemd/wlan-watch.timer shallsky:/tmp/
-ssh shallsky 'sudo install -m 644 /tmp/wlan-watch.service /tmp/wlan-watch.timer /etc/systemd/system/ && sudo systemctl daemon-reload'
-ssh shallsky 'sudo systemctl enable --now wlan-watch.timer'
+rsync -a local/wlan-watch.sh <kamera-pi>:/tmp/
+ssh <kamera-pi> 'sudo install -m 755 /tmp/wlan-watch.sh /usr/local/sbin/wlan-watch.sh'
+scp local/systemd/wlan-watch.service local/systemd/wlan-watch.timer <kamera-pi>:/tmp/
+ssh <kamera-pi> 'sudo install -m 644 /tmp/wlan-watch.service /tmp/wlan-watch.timer /etc/systemd/system/ && sudo systemctl daemon-reload'
+ssh <kamera-pi> 'sudo systemctl enable --now wlan-watch.timer'
 ```
 
-Trockenlauf ohne Eingriff: `ssh shallsky 'sudo /usr/local/sbin/wlan-watch.sh --nur-pruefen'`
-Kontrolle: `ssh shallsky 'sudo journalctl -t wlan-watch --since -1d'`
+Trockenlauf ohne Eingriff: `ssh <kamera-pi> 'sudo /usr/local/sbin/wlan-watch.sh --nur-pruefen'`
+Kontrolle: `ssh <kamera-pi> 'sudo journalctl -t wlan-watch --since -1d'`
+
+Die Vorgabewerte im Skript (Verbindungsname, Gateway, Name des Upload-Ziels) sind Beispiele:
+beim Einspielen die echten Werte eintragen oder per Umgebungsvariable übergeben
+(`CON=… GATEWAY=… NAME=… wlan-watch.sh --nur-pruefen`).
 
 ## Was der Wächter heilt
 
@@ -33,10 +37,10 @@ Treiber meldet nichts, von außen läuft alles in den Timeout.
 
 ```sh
 # Energiesparen aus — wirkt erst nach down/up, `reapply` kann den Wert nicht setzen
-ssh shallsky 'sudo nmcli con mod wlan-allsky 802-11-wireless.powersave 2 && sudo nmcli con down wlan-allsky && sudo nmcli con up wlan-allsky'
+ssh <kamera-pi> 'sudo nmcli con mod <wlan-verbindung> 802-11-wireless.powersave 2 && sudo nmcli con down <wlan-verbindung> && sudo nmcli con up <wlan-verbindung>'
 
 # Resolver festnageln, sonst überschreibt NetworkManager den Tailscale-Resolver
-ssh shallsky 'sudo nmcli con mod wlan-allsky ipv4.dns "100.100.100.100 192.168.179.1" ipv4.ignore-auto-dns yes ipv6.dns "fd7a:115c:a1e0::53 fde3:ec3c:433d:1:e72:74ff:feca:8083" ipv6.ignore-auto-dns yes'
+ssh <kamera-pi> 'sudo nmcli con mod <wlan-verbindung> ipv4.dns "100.100.100.100 <router-ip>" ipv4.ignore-auto-dns yes ipv6.dns "fd7a:115c:a1e0::53 <router-ipv6>" ipv6.ignore-auto-dns yes'
 ```
 
 | Einstellung in `~/allsky/config/` | Wert | Zweck |
@@ -47,5 +51,5 @@ ssh shallsky 'sudo nmcli con mod wlan-allsky ipv4.dns "100.100.100.100 192.168.1
 Nach Änderungen an `remote_configuration.json` hochladen (genau das tut die WebUI):
 
 ```sh
-ssh shallsky 'cd ~/allsky && ./scripts/upload.sh --remote-web config/remote_configuration.json /srv/allsky configuration.json RemoteWebsite'
+ssh <kamera-pi> 'cd ~/allsky && ./scripts/upload.sh --remote-web config/remote_configuration.json /srv/allsky configuration.json RemoteWebsite'
 ```

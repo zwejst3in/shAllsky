@@ -20,11 +20,11 @@
 # Rückgabe: 0 in Ordnung oder erfolgreich geheilt · 1 erfolglos · 2 Sperre aktiv
 set -u
 
-# Werte sind für Tests überschreibbar: GATEWAY=192.168.179.99 wlan-watch.sh --nur-pruefen
-CON=${CON:-wlan-allsky}
+# Werte sind für Tests überschreibbar: GATEWAY=192.168.1.99 wlan-watch.sh --nur-pruefen
+CON=${CON:-wlan}
 DEV=${DEV:-wlan0}
-GATEWAY=${GATEWAY:-192.168.179.1}
-NAME=${NAME:-sterne.manee-pancake.ts.net}   # der Name, den der Upload auflösen muss
+GATEWAY=${GATEWAY:-192.168.1.1}
+NAME=${NAME:-upload-ziel.example.ts.net}   # der Name, den der Upload auflösen muss
 
 MAX_FEHL=2            # so viele Läufe in Folge müssen scheitern
 SPERRE_STUFE1=900     # 15 min zwischen zwei Verbindungs-Neuaufbauten
