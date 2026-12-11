@@ -1,5 +1,5 @@
 [Unit]
-Description=WLAN-Waechter alle 2 Minuten
+Description=Wi-Fi watchdog, every 2 minutes
 
 [Timer]
 OnBootSec=3min

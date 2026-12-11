@@ -1,15 +1,15 @@
-# local — Anpassungen dieser Installation
+# local — adjustments for this installation
 
-Nicht Upstream: gehört auf die Kamera-Pi (`<kamera-pi>`). Die website-seitige Korrektur liegt
-dagegen im Upstream-Pfad `html/allsky/runCommands.php`.
+Not upstream: these belong on the camera Pi (`<kamera-pi>`). The website-side fix lives in the
+upstream path `html/allsky/runCommands.php`.
 
-| Datei | Ziel auf der Pi |
+| File | Destination on the Pi |
 | :--- | :--- |
 | `wlan-watch.sh` | `/usr/local/sbin/wlan-watch.sh` (755) |
 | `systemd/wlan-watch.service` | `/etc/systemd/system/wlan-watch.service` (644) |
 | `systemd/wlan-watch.timer` | `/etc/systemd/system/wlan-watch.timer` (644) |
 
-## Einspielen
+## Install
 
 ```sh
 rsync -a local/wlan-watch.sh <kamera-pi>:/tmp/
@@ -19,36 +19,37 @@ ssh <kamera-pi> 'sudo install -m 644 /tmp/wlan-watch.service /tmp/wlan-watch.tim
 ssh <kamera-pi> 'sudo systemctl enable --now wlan-watch.timer'
 ```
 
-Trockenlauf ohne Eingriff: `ssh <kamera-pi> 'sudo /usr/local/sbin/wlan-watch.sh --nur-pruefen'`
-Kontrolle: `ssh <kamera-pi> 'sudo journalctl -t wlan-watch --since -1d'`
+Dry run, changes nothing: `ssh <kamera-pi> 'sudo /usr/local/sbin/wlan-watch.sh --check-only'`
+Check the journal: `ssh <kamera-pi> 'sudo journalctl -t wlan-watch --since -1d'`
 
-Die Vorgabewerte im Skript (Verbindungsname, Gateway, Name des Upload-Ziels) sind Beispiele:
-beim Einspielen die echten Werte eintragen oder per Umgebungsvariable übergeben
-(`CON=… GATEWAY=… NAME=… wlan-watch.sh --nur-pruefen`).
+The defaults in the script (connection name, gateway, name of the upload target) are examples:
+set the real values on install, or pass them as environment variables
+(`CON=… GATEWAY=… NAME=… wlan-watch.sh --check-only`). A copy installed before the rename still
+answers to `--nur-pruefen`.
 
-## Was der Wächter heilt
+## What the watchdog repairs
 
-Läuft alle 2 Minuten, prüft Adresse, Standardweg, Gateway-Antwort und Namensauflösung und
-heilt zweistufig (Verbindung neu aufbauen, dann `brcmfmac` neu laden), mit Sperren 15/30 min.
-Grund: `802-11-wireless.powersave` ist im Pi-Image an; der Funk schläft still ein, der
-Treiber meldet nichts, von außen läuft alles in den Timeout.
+Runs every 2 minutes, checks address, default route, gateway reply and name resolution, and
+repairs in two stages (bring the connection back up, then reload `brcmfmac`), with 15/30 minute
+backoffs. Reason: `802-11-wireless.powersave` is on in the Pi image; the radio falls asleep
+silently, the driver reports nothing, and from the outside everything runs into a timeout.
 
-## Netz-Einstellungen, die dazugehören
+## Network settings that belong with it
 
 ```sh
-# Energiesparen aus — wirkt erst nach down/up, `reapply` kann den Wert nicht setzen
-ssh <kamera-pi> 'sudo nmcli con mod <wlan-verbindung> 802-11-wireless.powersave 2 && sudo nmcli con down <wlan-verbindung> && sudo nmcli con up <wlan-verbindung>'
+# power saving off — takes effect only after down/up, `reapply` cannot set the value
+ssh <kamera-pi> 'sudo nmcli con mod <wlan-connection> 802-11-wireless.powersave 2 && sudo nmcli con down <wlan-connection> && sudo nmcli con up <wlan-connection>'
 
-# Resolver festnageln, sonst überschreibt NetworkManager den Tailscale-Resolver
-ssh <kamera-pi> 'sudo nmcli con mod <wlan-verbindung> ipv4.dns "100.100.100.100 <router-ip>" ipv4.ignore-auto-dns yes ipv6.dns "fd7a:115c:a1e0::53 <router-ipv6>" ipv6.ignore-auto-dns yes'
+# pin the resolver, otherwise NetworkManager overwrites the Tailscale resolver
+ssh <kamera-pi> 'sudo nmcli con mod <wlan-connection> ipv4.dns "100.100.100.100 <router-ip>" ipv4.ignore-auto-dns yes ipv6.dns "fd7a:115c:a1e0::53 <router-ipv6>" ipv6.ignore-auto-dns yes'
 ```
 
-| Einstellung in `~/allsky/config/` | Wert | Zweck |
+| Setting in `~/allsky/config/` | Value | Purpose |
 | :--- | :--- | :--- |
-| `remote_configuration.json` → `intervalSeconds` | 60 | Bild-Takt der Website. Bei 5 s lud der Browser wegen des Cache-Busters alle 5 s das 1,6-MB-Bild neu — sichtbar als Flackern |
-| `settings.json` → `daystokeepremotewebsite` | 10 | Aufbewahrung der Produkte auf der Website; setzt `html/allsky/runCommands.php` aus diesem Branch voraus |
+| `remote_configuration.json` → `intervalSeconds` | 60 | Image refresh of the website. At 5 s the cache buster made the browser reload the 1.6 MB image every 5 s — visible as flicker |
+| `settings.json` → `daystokeepremotewebsite` | 10 | Retention of the products on the website; requires `html/allsky/runCommands.php` from this branch |
 
-Nach Änderungen an `remote_configuration.json` hochladen (genau das tut die WebUI):
+After changing `remote_configuration.json`, upload it (this is what the WebUI does):
 
 ```sh
 ssh <kamera-pi> 'cd ~/allsky && ./scripts/upload.sh --remote-web config/remote_configuration.json /srv/allsky configuration.json RemoteWebsite'

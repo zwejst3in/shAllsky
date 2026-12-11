@@ -1,5 +1,5 @@
 [Unit]
-Description=WLAN-Waechter (Allsky-Pi): Verbindung pruefen und bei Bedarf heilen
+Description=Wi-Fi watchdog (Allsky Pi): check the connection and repair it if needed
 After=network-online.target
 
 [Service]
